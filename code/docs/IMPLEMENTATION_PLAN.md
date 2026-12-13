@@ -38,7 +38,7 @@ Build in this order, each with unit tests:
 Tests: property tests (allocation sums to budget; no limit violated; pooled cost = total spend / total outcomes; adding future rows never changes results); worked examples from the discussion (Ad A/B/C, the $100/$200 pooling example, the $25+$25+$10 experiment).
 Regression (calibration, not hardcoding): with **hand-written** specs for samples 01, 02, 04, 03, 12, 14, 34, 636, the engine's allocations/metrics reproduce the worked answers. Record any sample whose reasoning is inconsistent (case_03 apparent metric/rationale mismatch) as a note.
 Gate: all unit/property tests pass; sample regression reproduces at least the cases already solved manually (01, 02, 04) plus those hand-specified.
-
+**Status: done.** 77 tests pass; default engine reproduces 37/37 sample allocations and 270/270 metrics. Carry-overs into Stage 3: per-ad contribution values from question text (16 net_value cases), multiple secondary constraints (10 cases), block compilation, min-confirmed semantics. See ARCHITECTURE 13.1.
 ## Stage 3 — Requirement specification (LLM, structured)
 Build: `models/spec.py` (closed rule vocabulary from ARCHITECTURE 2.4), `spec/interpreter.py`, `spec/validator.py`, `spec/compiler.py`, `spec/templates_cache.py`, `agent/llm_client.py` (+ `usage.py`).
 Behaviour:

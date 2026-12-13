@@ -349,6 +349,19 @@ Changes vs the proposal: removed `planner.py` (planning is a prompt, not a modul
 | gpt-5 not available | Accepted; design does not need it |
 | Shared misunderstanding between agent and evaluator | Spec-driven evaluator, brute force, human review of disagreements |
 
+### 13.1 Stage 2 findings (engine calibration and 500-case survey)
+
+- **Non-authoritative snapshots never win.** Definitions starting "operational dashboard / dashboard placeholder / planning deck / provisional" never override an authoritative report, even if published later (cases 323, 164). If only such rows exist, status is `unavailable`.
+- **Primary metric semantics.** `cost_per_outcome` -> USD; `max_confirmed_outcomes` -> count; `net_value` -> outcomes x (value - incentive) - spend. Verified on case_12 (19x26-58=436).
+- **Limit versions.** Winner = not provisional-text, then latest `effective_on`/`reported_on`; "not approved" rows are ignored; rows not yet effective at `as_of` are ignored. Capacity 0 or max spend 0 closes a placement.
+- **Default engine reproduces 37/37 sample allocations and 270/270 sample decision metrics** without hand specs; the rare rule kinds (group caps, blocks, min-confirmed) have no sample, so they rely on Stage 3 gold specs.
+- **Case_03 note:** rationale says "4 of 23" but data and the reported 19.05% imply 4/21; engine matches the metric.
+- **500-case survey (default engine, no spec):** 418 cost_per_outcome / 30 max_confirmed / 52 net_value; 1.94 fundable candidates per case on average; no feasibility violations. Two findings that must be handled by the requirement spec, not the engine defaults:
+  1. 16 `net_value` cases have no `outcome_value_usd` on the request; the per-unit contribution is stated only in the question text (e.g. case_36: "$22 per qualifying unit for ad_09 and $25 for ad_11"). Per-ad values are required in the spec; the engine fails loudly otherwise (by design).
+  2. 10 cases carry two secondary metrics in the data (about 16 questions describe two separate checks, e.g. case_429: first-attempt rate >= 94% AND zero live-mode misroutes). The engine currently enforces a single secondary metric; multi-constraint support is required.
+  3. 22 limit rows carry a block price (20 indivisible), but default problems build no blocks; reservation blocks must be compiled from the spec.
+- **Capacity unit, null scope cap, min-confirmed gate** remain assumptions (see above rows).
+
 ---
 
 ## 14. Interview talking points (why this architecture)
