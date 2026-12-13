@@ -8,8 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from enum import Enum
 from fractions import Fraction
-from typing import Optional
-
+from typing import Optional, Sequence
 from engine.limits import ResolvedLimit, resolve_limits
 from engine.metrics import PooledMetrics, pool_candidate
 from engine.snapshots import select_outcome_snapshot, select_secondary_snapshot
@@ -44,6 +43,26 @@ def meets_limit(numerator: Optional[int], denominator: Optional[int], operator: 
     raise ValueError(f"unsupported operator {operator!r}")
 
 
+class SecondaryConstraint(Frozen):
+    """One secondary requirement: exact metric name, comparison operator and threshold in percent."""
+    metric: str
+    operator: str
+    limit_pct: float
+
+
+class ConstraintResult(Frozen):
+    metric: str
+    operator: str
+    limit_pct: float
+    numerator: Optional[int]
+    denominator: Optional[int]
+    rate_pct: Optional[float]
+    status: str
+    meets_limit: Optional[bool]
+    report_ids: tuple[str, ...] = ()
+    settles_on: Optional[str] = None
+
+
 class CandidateEvaluation(Frozen):
     scope_id: str
     ad_id: str
@@ -52,6 +71,7 @@ class CandidateEvaluation(Frozen):
     disposition: Disposition
     reasons: tuple[str, ...]
     resolved_limit: Optional[ResolvedLimit] = None
+    constraint_results: tuple[ConstraintResult, ...] = ()
 
     @property
     def fundable(self) -> bool:
@@ -62,6 +82,15 @@ class CandidateEvaluation(Frozen):
         return (self.scope_id, self.ad_id)
 
 
+def combine_constraints(results: Sequence[ConstraintResult]) -> Optional[bool]:
+    """All-must-pass: any definite failure fails; otherwise any unestablished result leaves it unestablished."""
+    if any(r.meets_limit is False for r in results):
+        return False
+    if any(r.meets_limit is None for r in results):
+        return None
+    return True
+
+
 def evaluate_candidates(
     bundle: RawEvidenceBundle,
     *,
@@ -69,15 +98,29 @@ def evaluate_candidates(
     secondary_metric: Optional[str] = None,
     operator: Optional[str] = None,
     limit_pct: Optional[float] = None,
+    constraints: Optional[Sequence[SecondaryConstraint]] = None,
     min_confirmed: Optional[int] = None,
     resolved_limits: Optional[dict] = None,
 ) -> list[CandidateEvaluation]:
-    """Evaluate every (scope, ad) with at least one delivery. Defaults come from the request."""
+    """Evaluate every (scope, ad) with at least one delivery. Defaults come from the request.
+
+    `constraints` replaces the single-metric parameters; supplying both is ambiguous and rejected.
+    An empty list means no secondary gate.
+    """
     req = bundle.context.request
     success_event = success_event or req.success_event
-    secondary_metric = secondary_metric or req.secondary_metric
-    operator = operator or req.secondary_operator
-    limit_pct = req.secondary_limit_pct if limit_pct is None else limit_pct
+    if constraints is not None:
+        if secondary_metric is not None or operator is not None or limit_pct is not None:
+            raise ValueError("pass either `constraints` or the single-metric parameters, not both")
+        constraints = list(constraints)
+    else:
+        constraints = [SecondaryConstraint(
+            metric=secondary_metric or req.secondary_metric,
+            operator=operator or req.secondary_operator,
+            limit_pct=req.secondary_limit_pct if limit_pct is None else limit_pct,
+        )]
+    # the first constraint (or the request's metric when none) drives the headline pooled secondary fields
+    headline_metric = constraints[0].metric if constraints else req.secondary_metric
     as_of = bundle.context.as_of
     if resolved_limits is None:
         resolved_limits = resolve_limits(bundle.limits, as_of)
@@ -96,15 +139,29 @@ def evaluate_candidates(
             d.delivery_id: select_outcome_snapshot(bundle.outcome_reports, d.delivery_id, success_event, as_of)
             for d in deliveries
         }
-        s_snaps = {
-            d.delivery_id: select_secondary_snapshot(bundle.secondary_reports, d.delivery_id, secondary_metric, as_of)
-            for d in deliveries
-        }
-        pooled = pool_candidate(deliveries, o_snaps, s_snaps)
-        meets = (
-            meets_limit(pooled.secondary_numerator, pooled.secondary_denominator, operator, limit_pct)
-            if pooled.secondary_status == "confirmed" else None
-        )
+
+        def pool_for(metric: str) -> PooledMetrics:
+            s_snaps = {
+                d.delivery_id: select_secondary_snapshot(bundle.secondary_reports, d.delivery_id, metric, as_of)
+                for d in deliveries
+            }
+            return pool_candidate(deliveries, o_snaps, s_snaps)
+
+        pooled = pool_for(headline_metric)
+        c_results: list[ConstraintResult] = []
+        for c in constraints:
+            p = pooled if c.metric == headline_metric else pool_for(c.metric)
+            m = (
+                meets_limit(p.secondary_numerator, p.secondary_denominator, c.operator, c.limit_pct)
+                if p.secondary_status == "confirmed" else None
+            )
+            c_results.append(ConstraintResult(
+                metric=c.metric, operator=c.operator, limit_pct=c.limit_pct,
+                numerator=p.secondary_numerator, denominator=p.secondary_denominator, rate_pct=p.secondary_rate_pct,
+                status=p.secondary_status, meets_limit=m, report_ids=p.secondary_report_ids,
+                settles_on=p.secondary_settles_on,
+            ))
+        meets = combine_constraints(c_results)
         limit = resolved_limits.get(key)
         reasons: list[tuple[Disposition, str]] = []
 
@@ -124,12 +181,16 @@ def evaluate_candidates(
         elif pooled.outcomes == 0:
             reasons.append((Disposition.PRIMARY_ZERO_OUTCOMES, "zero qualifying outcomes; cost per outcome undefined"))
 
-        if meets is False:
-            reasons.append((Disposition.SECONDARY_FAILS, "secondary metric violates the limit"))
-        elif pooled.secondary_status == "pending":
-            reasons.append((Disposition.SECONDARY_PENDING, "secondary result has not settled by the cutoff"))
-        elif meets is None:
-            reasons.append((Disposition.SECONDARY_UNAVAILABLE, "secondary metric cannot be established"))
+        # a definite failure outranks unsettled constraints, which outrank unavailable ones
+        for cr in c_results:
+            if cr.meets_limit is False:
+                reasons.append((Disposition.SECONDARY_FAILS, f"{cr.metric} violates {cr.operator} {cr.limit_pct}"))
+        for cr in c_results:
+            if cr.meets_limit is None and cr.status == "pending":
+                reasons.append((Disposition.SECONDARY_PENDING, f"{cr.metric} has not settled by the cutoff"))
+        for cr in c_results:
+            if cr.meets_limit is None and cr.status != "pending":
+                reasons.append((Disposition.SECONDARY_UNAVAILABLE, f"{cr.metric} cannot be established"))
 
         if min_confirmed is not None and (pooled.outcomes is None or pooled.outcomes < min_confirmed):
             reasons.append((Disposition.BELOW_MIN_CONFIRMED, f"fewer than {min_confirmed} confirmed outcomes"))
@@ -138,5 +199,6 @@ def evaluate_candidates(
         results.append(CandidateEvaluation(
             scope_id=scope_id, ad_id=ad_id, pooled=pooled, meets_limit=meets, disposition=disposition,
             reasons=tuple(f"{d.value}: {t}" for d, t in reasons), resolved_limit=limit,
+            constraint_results=tuple(c_results),
         ))
     return results

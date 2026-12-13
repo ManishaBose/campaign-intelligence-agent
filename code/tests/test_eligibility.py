@@ -1,6 +1,6 @@
 import pytest
 
-from engine.eligibility import Disposition, evaluate_candidates, meets_limit
+from engine.eligibility import Disposition, SecondaryConstraint, evaluate_candidates, meets_limit
 from engine.limits import resolve_limits
 from tests import factories as f
 
