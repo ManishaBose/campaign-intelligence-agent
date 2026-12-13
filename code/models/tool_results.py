@@ -16,6 +16,7 @@ class ErrorCode(str, Enum):
     FINDING_REJECTED = "finding_rejected"      # quote not found in its source, or unsupported kind
     COVERAGE_INCOMPLETE = "coverage_incomplete"
     PLAN_INVALID = "plan_invalid"
+    DUPLICATE_CALL = "duplicate_call"          # identical call repeated; the earlier result is still valid
     BUDGET_EXHAUSTED = "budget_exhausted"      # agent step/token budget, raised by the loop not the tools
 
 

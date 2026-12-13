@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Any, Callable, Optional
-
 from creative.extract_media import split_media_paths
 from creative.schema import CaptionStore
 from engine.allocation import solve_alternative
@@ -20,6 +20,8 @@ from spec.compiler import CompiledCase
 from spec.sources import SourceTexts, norm
 
 AGENT_LABELS = ("fund", "do_not_fund", "needs_evidence")
+PROHIBITION = re.compile(r"\b(not|never|no longer|exclude\w*|pause\w*|paused|stop\w*|prohibit\w*|forbid\w*|ban\w*|"
+                         r"retire\w*|withdraw\w*|remove\w*|off[- ]limits|cannot|can't|without)\b", re.I)
 
 # name -> (required argument names, optional argument names); the contract table in IMPLEMENTATION_PLAN.md mirrors this.
 TOOL_SIGNATURES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
@@ -202,6 +204,11 @@ class CaseToolbox:
         q = norm(f.quote)
         if not any(q in norm(x) for x in texts):
             return fail(t, ErrorCode.FINDING_REJECTED, "quote does not occur literally in the cited source",
+                        pack_version=v)
+        if not PROHIBITION.search(f.quote):
+            return fail(t, ErrorCode.FINDING_REJECTED,
+                        "the quote is not an explicit prohibition; findings may only remove an ad the text forbids "
+                        "running. Limits, operators and evidence rules are already applied by the engine.",
                         pack_version=v)
         fid = hashlib.sha256(f"{f.restriction_kind.value}|{f.ad_id}|{f.scope_id}|{f.source}|{f.source_id}|{q}".encode()
                              ).hexdigest()[:12]

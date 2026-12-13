@@ -90,6 +90,22 @@ class LLMResult:
         self.prompt_tokens, self.completion_tokens = prompt_tokens, completion_tokens
 
 
+class ToolTurn:
+    """The model's reply to one tool-calling request: optional text plus (id, name, raw-arguments) calls."""
+
+    def __init__(self, content: str, calls: list, finish_reason: str, prompt_tokens: int, completion_tokens: int,
+                 cache_hit: bool):
+        self.content, self.calls, self.finish_reason = content, calls, finish_reason
+        self.prompt_tokens, self.completion_tokens, self.cache_hit = prompt_tokens, completion_tokens, cache_hit
+
+    def assistant_message(self) -> dict:
+        msg: dict = {"role": "assistant", "content": self.content or None}
+        if self.calls:
+            msg["tool_calls"] = [{"id": i, "type": "function", "function": {"name": n, "arguments": a}}
+                                 for i, n, a in self.calls]
+        return msg
+
+
 class LLMClient:
     def __init__(
         self,
@@ -134,6 +150,57 @@ class LLMClient:
                     delay = min(30.0, 1.0 * 2 ** (attempt - 1)) * (0.5 + self._rng.random())
                     self._sleep(delay)
         raise LLMInfrastructureError(f"{type(last).__name__}: {str(last)[:300]}") from last
+
+    def complete_tools(
+        self,
+        *,
+        messages: list[dict],
+        tools: list[dict],
+        model: Optional[str] = None,
+        case_id: Optional[str] = None,
+        purpose: str = "agent_step",
+        temperature: float = 0.0,
+        max_tokens: int = 3000,
+        use_cache: bool = True,
+    ) -> "ToolTurn":
+        """One native tool-calling turn. The model may answer with text, with tool calls, or both."""
+        model = model or config.SETTINGS.models.reasoning_model
+        key = stable_hash("tools", model, messages, tools, temperature, max_tokens)
+        if use_cache and self.cache is not None:
+            hit = self.cache.get(key)
+            if hit is not None:
+                self.tracker.record(self.tracker.new_record(
+                    case_id=case_id, purpose=purpose, model=model, cache_hit=True,
+                    saved_prompt_tokens=hit["prompt_tokens"], saved_completion_tokens=hit["completion_tokens"]))
+                return ToolTurn(hit["content"], [tuple(c) for c in hit["calls"]], hit["finish"], 0, 0, True)
+        started = time.time()
+        try:
+            resp, attempts = self._call_with_retries(
+                model=model, messages=messages, tools=tools, tool_choice="auto", temperature=temperature,
+                max_completion_tokens=max_tokens, parallel_tool_calls=False)
+        except LLMError as exc:
+            self.tracker.record(self.tracker.new_record(
+                case_id=case_id, purpose=purpose, model=model, ok=False, error=str(exc)[:200],
+                latency_s=time.time() - started))
+            raise
+        usage = getattr(resp, "usage", None)
+        p_tok = getattr(usage, "prompt_tokens", 0) or 0
+        c_tok = getattr(usage, "completion_tokens", 0) or 0
+        cached = getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", 0) or 0
+        choice = resp.choices[0]
+        calls = [(c.id, c.function.name, c.function.arguments or "") for c in (choice.message.tool_calls or [])]
+        content = choice.message.content or ""
+        truncated = choice.finish_reason == "length"
+        self.tracker.record(self.tracker.new_record(
+            case_id=case_id, purpose=purpose, model=model, prompt_tokens=p_tok, completion_tokens=c_tok,
+            cached_prompt_tokens=cached, latency_s=time.time() - started, attempts=attempts, ok=not truncated,
+            error="output truncated" if truncated else None))
+        if truncated:
+            raise LLMOutputError("output truncated")
+        if use_cache and self.cache is not None:
+            self.cache.put(key, {"content": content, "calls": [list(c) for c in calls],
+                                 "finish": choice.finish_reason, "prompt_tokens": p_tok, "completion_tokens": c_tok})
+        return ToolTurn(content, calls, choice.finish_reason, p_tok, c_tok, False)
 
     def complete_json(
         self,

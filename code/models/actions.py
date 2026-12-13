@@ -35,6 +35,29 @@ class SubmitFinding(Frozen):
     rationale: str = ""
 
 
+class CreativeRec(Frozen):
+    """One creative suggestion. `source_id` must be a visible handle (e.g. a video-segment report) backing it."""
+
+    ad_id: Optional[str] = None      # null = a new idea with no base variant
+    element: str
+    proposed_change: str
+    reference: Optional[str] = None  # timestamp, image detail or copy line
+    reason: str = ""
+    source_id: Optional[str] = None
+
+
+class ComparisonNote(Frozen):
+    """Judgement text for one comparison. Arms/varied/held-fixed of an analyzed test come from the recorded data."""
+
+    status: Literal["analyzed", "proposed"]
+    comparison_id: Optional[str] = None  # required for analyzed, null for proposed
+    finding: str = ""                    # analyzed: what the test showed
+    arms: tuple[str, ...] = ()           # proposed: short arm names
+    varied: tuple[str, ...] = ()
+    held_fixed: tuple[str, ...] = ()
+    decision_rule: str = ""              # proposed: the result that would make us switch
+
+
 class Finalize(Frozen):
     """Judgement content only; numbers come from the canonical solve referenced by `solver_result_handle`."""
 
@@ -44,6 +67,8 @@ class Finalize(Frozen):
     rationale: str = ""
     cited_handles: tuple[str, ...] = ()
     test_recommendation: Optional[str] = None
+    creative_recommendations: tuple[CreativeRec, ...] = ()
+    comparisons: tuple[ComparisonNote, ...] = ()
 
 
 Action = Union[CallTool, SubmitFinding, Finalize]

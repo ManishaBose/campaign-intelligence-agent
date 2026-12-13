@@ -207,7 +207,7 @@ Case-bound repository built per request. Applies `reported_on <= as_of`, applica
 - `ab_analysis.py`: arm structure, isolated variable check from `changed_element`/`held_fixed`, assignment-method validity flags (contaminated expansion, non-disjoint rosters), pooling of multi-delivery arms when comparable.
 
 ### 6.3 Tools (`tools/`) — thin typed adapters over the engine
-Each tool: deterministic, idempotent, no `as_of`/`case_id`/budget parameters (the case binding lives in `CaseToolbox`; unexpected arguments are a typed `invalid_argument` error). Every success is a `ToolResponse(ok, tool, data, evidence_handles, pack_version)`; every failure is `ToolResponse(ok=False, error=ToolError(code, message, retryable, details))`. Error codes (closed): `unknown_id`, `unknown_tool`, `invalid_argument`, `not_available`, `forbidden`, `finding_rejected`, `coverage_incomplete`, `plan_invalid`, `budget_exhausted` (the last is raised by the agent loop, not by tools). Handles are raw dataset IDs and must be in the case catalog or the cutoff-visible peer evidence.
+Each tool: deterministic, idempotent, no `as_of`/`case_id`/budget parameters (the case binding lives in `CaseToolbox`; unexpected arguments are a typed `invalid_argument` error). Every success is a `ToolResponse(ok, tool, data, evidence_handles, pack_version)`; every failure is `ToolResponse(ok=False, error=ToolError(code, message, retryable, details))`. Error codes (closed): `unknown_id`, `unknown_tool`, `invalid_argument`, `not_available`, `forbidden`, `finding_rejected`, `coverage_incomplete`, `plan_invalid`, `duplicate_call` (identical read call repeated within a pack version; the earlier result stays valid), `budget_exhausted` (the last is raised by the agent loop, not by tools). Handles are raw dataset IDs and must be in the case catalog or the cutoff-visible peer evidence. `finalize` also carries `creative_recommendations` and `comparisons` (judgement text only; see 6.7). `submit_finding` additionally requires the quote to be an explicit prohibition (keyword guard), because the agent once used a threshold remark as an exclusion (see 13.3).
 
 | Tool | Parameters | Returns (`data`) | Errors | Responsibility |
 |---|---|---|---|---|
@@ -401,3 +401,9 @@ CTR/CPC/CPM/conversion rate/cost per outcome/outcomes per $100/unallocated budge
 - **Wrong (1):** dailyobjects camera-control 0-2067 called a phone case disintegrating into dust a "cosmetic product".
 - **Filter fallback:** hersheys overall and red-bull overall were blocked as a frame set. The first run kept one frame, losing branding; now single frames are captioned and merged (5/6 frames), recovering "HERSHEY'S Creme Bars" and "Red Bull gives you wiiings".
 - **Policy consequence:** captions are lower-trust evidence. OCR text is reliable; object and product identity and motion are not. A creative finding may rely on a caption only where a brief, limit or question rule states the restriction, and never to override metrics.
+
+### 13.3 Stage 6 agent findings
+
+- The agent is a risk where it has latitude: on case_25 it converted a question remark about a threshold into an exclusion (the sample answer funds that ad). Mitigations: prompt, prohibition-keyword guard on findings, and the rule that allocations always equal the canonical solve, so a wrong finding is the only way the agent can change money. Findings are rare (1 of 37 samples attempted one).
+- Numeric grounding is enforced; qualitative claims about creative content rest on lower-trust captions (see 13.2) and are phrased as tests.
+- Gateway non-determinism means two runs of the same case can differ in prose; allocations do not, because they come from the canonical solve.
