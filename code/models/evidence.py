@@ -120,6 +120,16 @@ class IdCatalog(Frozen):
         )
 
 
+class PeerEvidence(Frozen):
+    """Benchmark-only evidence from similar companies' ads (never fundable), cutoff-filtered like everything else."""
+
+    ads: tuple[Ad, ...] = ()
+    scopes: tuple[Scope, ...] = ()
+    deliveries: tuple[Delivery, ...] = ()
+    outcome_reports: tuple[OutcomeReport, ...] = ()
+    secondary_reports: tuple[SecondaryReport, ...] = ()
+
+
 class RawEvidenceBundle(Frozen):
     """Immutable, cutoff-enforced evidence for one case; contains no interpretation."""
 

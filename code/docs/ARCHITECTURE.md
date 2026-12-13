@@ -207,7 +207,20 @@ Case-bound repository built per request. Applies `reported_on <= as_of`, applica
 - `ab_analysis.py`: arm structure, isolated variable check from `changed_element`/`held_fixed`, assignment-method validity flags (contaminated expansion, non-disjoint rosters), pooling of multi-delivery arms when comparable.
 
 ### 6.3 Tools (`tools/`) — thin typed adapters over the engine
-Each tool: Pydantic input and output models, deterministic, idempotent, no `as_of`/`case_id`/budget parameters. Candidate set: `get_candidate(ad_id, scope_id)`, `inspect_delivery_evidence(delivery_ids)`, `get_comparison(comparison_id)`, `get_video_segments(delivery_id)`, `get_creative_facts(ad_id)`, `get_peer_benchmark(...)`, `solve_scenario(spec_overrides)` (alternative only), `estimate_experiment(design)`, `submit_finding(...)`, `finalize(...)`. Exact signatures are fixed in the implementation plan, stage 4.
+Each tool: deterministic, idempotent, no `as_of`/`case_id`/budget parameters (the case binding lives in `CaseToolbox`; unexpected arguments are a typed `invalid_argument` error). Every success is a `ToolResponse(ok, tool, data, evidence_handles, pack_version)`; every failure is `ToolResponse(ok=False, error=ToolError(code, message, retryable, details))`. Error codes (closed): `unknown_id`, `unknown_tool`, `invalid_argument`, `not_available`, `forbidden`, `finding_rejected`, `coverage_incomplete`, `plan_invalid`, `budget_exhausted` (the last is raised by the agent loop, not by tools). Handles are raw dataset IDs and must be in the case catalog or the cutoff-visible peer evidence.
+
+| Tool | Parameters | Returns (`data`) | Errors | Responsibility |
+|---|---|---|---|---|
+| `get_candidate` | `scope_id`, `ad_id` | `CandidateRecord`: disposition + reasons, pooled metrics with statuses, funnel metrics, per-constraint results, limit/caps, canonical allocation | `unknown_id` | The engine's verdict for one placement |
+| `inspect_delivery_evidence` | `delivery_id` | delivery row, all visible outcome/secondary report versions, the selected (authoritative) snapshots with superseded ids | `unknown_id` | Drill into why a figure is pending/projected/superseded |
+| `get_comparison` | `comparison_id` | arm results, varied / held-fixed, `isolated_variable`, assignment-validity flags | `unknown_id` | A/B evidence summary; never concludes causality itself |
+| `get_video_segments` | `delivery_id` | per-segment retention % and CTA per 100 starts, plus definitions | `unknown_id`, `not_available` | Segment table; a hypothesis generator only |
+| `get_creative_facts` | `ad_id` | copy, CTA, media path, captions (null / `not_available` until the stage 5 cache exists) | `unknown_id` | Creative facts for the agent |
+| `get_peer_benchmark` | optional `ad_id` | peer records with comparability criteria (goal, audience, measurement window, settled) | `unknown_id` | Context only; peers are never fundable |
+| `solve_scenario` | `exclude: [{scope_id, ad_id}]`, optional `note` | `SolverResult` with `canonical=false`, delta vs canonical | `invalid_argument`, `unknown_id` | Counterfactual / what-would-change; never finalizable |
+| `estimate_experiment` | optional design overrides (`media_per_arm_usd`, `arms`, fees, days, `start_date`, `deadline`, `required_per_arm`) | cost, shortfall, timeline, `fits_budget`, `fits_deadline` (only if a deadline is stated); funds = request budget − canonical allocation | `invalid_argument` | Test cost and timing arithmetic |
+| `submit_finding` (action) | `restriction_kind` (`exclude_ad`, `exclude_ad_in_scope`), `ad_id`, `scope_id?`, `source` (question/brief/limit_reason), `source_id`, literal `quote`, `rationale` | `finding_id`, new pack version, new canonical handle; resubmission is a no-op | `unknown_id`, `invalid_argument`, `finding_rejected` | Only way the agent changes the candidate set; quote must occur in its source |
+| `finalize` (action) | `solver_result_handle`, `dispositions` (every candidate → `fund`/`do_not_fund`/`needs_evidence`), `cited_handles`, `rationale`, `test_recommendation` | the canonical allocation and dispositions | `plan_invalid` (non-canonical or stale handle; `fund` contradicting the allocation), `coverage_incomplete` (any candidate lacks a disposition), `unknown_id`, `invalid_argument` | Refuses until all candidates are accounted for; numbers come from the canonical solve |
 
 ### 6.4 Requirement interpreter (`spec/`)
 One LLM call (structured output) over question + brief + constraint texts + ID catalog → `RequirementSpec`. Template cache by normalized text hash for the repeating limit/assignment/measurement strings. Essential-rule self-consistency: parse twice (or cheap-then-strong) and compare; disagreement → third arbitration or `failed`. Why separate and explicit: this is where the LLM is least replaceable; leaving it implicit in an agent loop makes errors invisible.
@@ -342,7 +355,7 @@ Changes vs the proposal: removed `planner.py` (planning is a prompt, not a modul
 | `partial_window` / `projected` status sources | `partial_window` from `measurement_definition` text; `projected` from reservation/forecast projections; verify per case type |
 | Brief budget/testing allowance vs request budget | Request `budget_usd` is the budget; whether the brief testing allowance caps test spend is unresolved |
 | Test deadline arithmetic exactness | Derive from limit-reason text ("full delivery days then full review days, start date day zero"); test |
-| Creative caption accuracy | Sample captions vs assets; spot-check |
+| Creative caption accuracy | Spot-checked 18 captions (stage 5); see 13.2 |
 | Requirement parser accuracy | Gold specs on samples + subset |
 | Objective semantics for splitting spend | Sample-driven; gold cases |
 | Gateway price rates for cost estimate | Participant to supply |
@@ -379,3 +392,12 @@ Changes vs the proposal: removed `planner.py` (planning is a prompt, not a modul
 
 ## 15. Glossary
 CTR/CPC/CPM/conversion rate/cost per outcome/outcomes per $100/unallocated budget: formulas in `problem_statement.md` and the discussion; pool counts before ratios. **Scope**: where an ad can run now. **Delivery**: a past run. **Snapshot**: dated report of a cumulative measurement. **Settles_on**: when a pending value is expected. **Candidate**: an eligible (scope, ad) pair. **Canonical solution**: optimum of the validated problem. **Finding**: a typed, source-validated restriction discovered during investigation. **Look-ahead bias**: using information not available at `as_of`.
+### 13.2 Stage 5 creative caption spot-check
+
+18 captions (9 images, 6 random video segments, 3 filter-affected clips) compared by eye with the actual frames.
+
+- **Accurate (15):** every transcribed on-screen text matched (Dunkin, New Balance offer terms, AT&T fine print, Cadbury T&Cs, Starbucks, Chagee, Lovable UI, IKEA, Renault).
+- **Partial (2):** jbl 2433-4367 described only the first of three frames and missed "ask her to do"; the dailyobjects phone-case image described a person sitting on a stool (right) holding a phone with 3 lenses (actually 2-3, minor).
+- **Wrong (1):** dailyobjects camera-control 0-2067 called a phone case disintegrating into dust a "cosmetic product".
+- **Filter fallback:** hersheys overall and red-bull overall were blocked as a frame set. The first run kept one frame, losing branding; now single frames are captioned and merged (5/6 frames), recovering "HERSHEY'S Creme Bars" and "Red Bull gives you wiiings".
+- **Policy consequence:** captions are lower-trust evidence. OCR text is reliable; object and product identity and motion are not. A creative finding may rely on a caption only where a brief, limit or question rule states the restriction, and never to override metrics.

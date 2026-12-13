@@ -110,7 +110,9 @@ def compile_spec(spec: RequirementSpec, bundle: RawEvidenceBundle) -> CompiledCa
     if req.objective == "net_value":
         missing = [e.key for e in fundable if e.key not in net_by_key]
         if missing:
-            notes.append(f"net_value objective but no contribution found for {len(missing)} candidate(s)")
+            excluded |= set(missing)
+            notes.append(f"net_value objective but no contribution found for {len(missing)} candidate(s); "
+                         "they cannot be valued and are not funded")
 
     blocks: list[Block] = []
     if any(r.kind is RuleKind.RESERVATION_ALTERNATIVES for r in rules):

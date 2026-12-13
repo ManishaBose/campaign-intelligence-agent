@@ -12,7 +12,7 @@ from typing import Iterable
 
 from data.database import Database
 from models.evidence import (
-    ABArm, Ad, Delivery, IdCatalog, LimitRow, OutcomeReport, RawEvidenceBundle, Scope,
+    ABArm, Ad, Delivery, IdCatalog, LimitRow, OutcomeReport, PeerEvidence, RawEvidenceBundle, Scope,
     SecondaryReport, SegmentRow,
 )
 from models.request import CaseContext
@@ -137,6 +137,17 @@ class Repository:
         return peer_ads, deliveries, outcomes
 
     # -- assembly --------------------------------------------------------------------
+    def peer_bundle(self) -> PeerEvidence:
+        ads, deliveries, outcomes = self.peer_evidence()
+        if not deliveries:
+            return PeerEvidence(ads=ads)
+        scope_ids = sorted({d.scope_id for d in deliveries})
+        rows = self._db.query(
+            f"SELECT * FROM case_scopes.case_scopes WHERE case_id IS NULL AND scope_id IN ({_marks(len(scope_ids))})"
+            " ORDER BY scope_id", tuple(scope_ids))
+        scopes = tuple(Scope(**{**dict(r), "eligible": None}) for r in rows)
+        return PeerEvidence(ads=ads, scopes=scopes, deliveries=deliveries, outcome_reports=outcomes,
+                            secondary_reports=self.secondary_reports([d.delivery_id for d in deliveries]))
     def build_raw_bundle(self) -> RawEvidenceBundle:
         scopes = self.scopes()
         deliveries = self.deliveries()
