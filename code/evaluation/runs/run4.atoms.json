@@ -1,0 +1,196 @@
+{
+ "case_03": [
+  "{\"kind\": \"stress_test\", \"stress_k\": null, \"stress_mode\": \"additional_failures\"}"
+ ],
+ "case_04": [
+  "{\"kind\": \"exclude_candidates\", \"markets\": [\"boston\"]}"
+ ],
+ "case_08": [
+  "{\"kind\": \"stress_test\", \"stress_k\": 1, \"stress_mode\": \"additional_failures\"}"
+ ],
+ "case_25": [
+  "{\"kind\": \"stress_test\", \"stress_k\": 1, \"stress_mode\": \"additional_failures\"}"
+ ],
+ "case_27": [
+  "{\"kind\": \"stress_test\", \"stress_k\": 1, \"stress_mode\": \"additional_failures\"}"
+ ],
+ "case_28": [],
+ "case_636": [
+  "{\"kind\": \"reservation_alternatives\"}",
+  "{\"kind\": \"test_design\", \"media_per_arm_usd\": 25.0, \"setup_fee_usd\": 0}"
+ ],
+ "case_637": [],
+ "case_36": [
+  "{\"ad\": \"ad_09\", \"kind\": \"contribution_terms\", \"value\": 22.0}",
+  "{\"ad\": \"ad_11\", \"kind\": \"contribution_terms\", \"value\": 25.0}",
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_44": [
+  "{\"ad\": \"ad_50\", \"kind\": \"contribution_terms\", \"value\": 22.0}",
+  "{\"ad\": \"ad_51\", \"kind\": \"contribution_terms\", \"value\": 25.0}",
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_158": [
+  "{\"ad\": \"ad_123\", \"kind\": \"contribution_terms\", \"value\": 22.0}",
+  "{\"ad\": \"ad_124\", \"kind\": \"contribution_terms\", \"value\": 25.0}"
+ ],
+ "case_296": [
+  "{\"ad\": \"ad_123\", \"kind\": \"contribution_terms\", \"value\": 18.0}",
+  "{\"ad\": \"ad_124\", \"kind\": \"contribution_terms\", \"value\": 25.0}"
+ ],
+ "case_59": [],
+ "case_291": [
+  "{\"ad\": \"ad_127\", \"kind\": \"contribution_terms\", \"value\": 5.2}",
+  "{\"ad\": \"ad_128\", \"kind\": \"contribution_terms\", \"value\": 7.55}",
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_346": [
+  "{\"ad\": \"ad_92\", \"kind\": \"contribution_terms\", \"value\": 17.8}",
+  "{\"ad\": \"ad_93\", \"kind\": \"contribution_terms\", \"value\": 27.85}",
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_518": [
+  "{\"ad\": \"ad_127\", \"kind\": \"contribution_terms\", \"value\": 8.15}",
+  "{\"ad\": \"ad_128\", \"kind\": \"contribution_terms\", \"value\": 6.1}",
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_54": [
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_197": [
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_43": [
+  "{\"kind\": \"min_confirmed_outcomes\", \"n\": 9}"
+ ],
+ "case_129": [
+  "{\"kind\": \"min_confirmed_outcomes\", \"n\": 9}"
+ ],
+ "case_254": [
+  "{\"kind\": \"min_confirmed_outcomes\", \"n\": 11}"
+ ],
+ "case_421": [
+  "{\"kind\": \"min_confirmed_outcomes\", \"n\": 9}"
+ ],
+ "case_559": [
+  "{\"kind\": \"min_confirmed_outcomes\", \"n\": 11}"
+ ],
+ "case_46": [
+  "{\"delivery_id\": \"delivery_1963\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_152": [
+  "{\"delivery_id\": \"delivery_2043\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_274": [
+  "{\"delivery_id\": \"delivery_2132\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_336": [
+  "{\"delivery_id\": \"delivery_2191\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_469": [
+  "{\"delivery_id\": \"delivery_2278\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_55": [
+  "{\"ad_ids\": [\"ad_46\"], \"kind\": \"conditional_test\"}"
+ ],
+ "case_124": [
+  "{\"ad_ids\": [\"ad_113\"], \"kind\": \"conditional_test\"}"
+ ],
+ "case_232": [
+  "{\"ad_ids\": [\"ad_102\"], \"kind\": \"conditional_test\"}"
+ ],
+ "case_281": [
+  "{\"ad_ids\": [\"ad_135\"], \"kind\": \"conditional_test\"}"
+ ],
+ "case_482": [
+  "{\"ad_ids\": [\"ad_102\"], \"kind\": \"conditional_test\"}"
+ ],
+ "case_82": [
+  "{\"ad_ids\": [\"ad_135\", \"ad_136\"], \"cap_versions\": {\"2026-09-29\": 133.0, \"2026-10-05\": 110.0}, \"kind\": \"group_cap\"}"
+ ],
+ "case_207": [
+  "{\"ad_ids\": [\"ad_131\", \"ad_132\"], \"cap_versions\": {\"2026-08-18\": 128.0, \"2026-08-24\": 105.0}, \"kind\": \"group_cap\"}"
+ ],
+ "case_332": [
+  "{\"ad_ids\": [\"ad_46\", \"ad_47\"], \"cap_versions\": {\"2026-08-12\": 128.0, \"2026-08-18\": 105.0}, \"kind\": \"group_cap\"}",
+  "{\"delivery_id\": \"delivery_2416\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_383": [
+  "{\"ad_ids\": [\"ad_85\", \"ad_86\"], \"cap_versions\": {\"2026-11-10\": 128.0, \"2026-11-16\": 120.0}, \"kind\": \"group_cap\"}"
+ ],
+ "case_401": [
+  "{\"ad_ids\": [\"ad_46\", \"ad_47\"], \"cap_versions\": {\"2026-08-12\": 128.0, \"2026-08-18\": 120.0}, \"kind\": \"group_cap\"}"
+ ],
+ "case_91": [
+  "{\"kind\": \"test_design\", \"media_per_arm_usd\": 24.0, \"setup_fee_usd\": 0}"
+ ],
+ "case_121": [
+  "{\"kind\": \"test_design\", \"media_per_arm_usd\": 27.0, \"setup_fee_usd\": 6.0}"
+ ],
+ "case_153": [
+  "{\"kind\": \"test_design\", \"media_per_arm_usd\": 24.0, \"setup_fee_usd\": 12.0}"
+ ],
+ "case_233": [
+  "{\"kind\": \"test_design\", \"media_per_arm_usd\": 32.0, \"setup_fee_usd\": 0}"
+ ],
+ "case_374": [
+  "{\"kind\": \"test_design\", \"media_per_arm_usd\": 20.0, \"setup_fee_usd\": 16.0}"
+ ],
+ "case_382": [
+  "{\"kind\": \"secondary_constraint\", \"limit_pct\": 0.0, \"operator\": \"<=\"}"
+ ],
+ "case_429": [],
+ "case_642": [
+  "{\"kind\": \"stress_test\", \"stress_k\": null, \"stress_mode\": \"worst_case_unresolved\"}"
+ ],
+ "case_643": [
+  "{\"kind\": \"stress_test\", \"stress_k\": null, \"stress_mode\": \"worst_case_unresolved\"}"
+ ],
+ "case_01": [],
+ "case_02": [],
+ "case_05": [],
+ "case_06": [],
+ "case_07": [],
+ "case_09": [],
+ "case_10": [],
+ "case_11": [],
+ "case_12": [],
+ "case_13": [],
+ "case_14": [],
+ "case_15": [],
+ "case_16": [],
+ "case_17": [],
+ "case_18": [
+  "{\"delivery_id\": \"delivery_285\", \"kind\": \"reference_delivery\"}",
+  "{\"delivery_id\": \"delivery_286\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_19": [
+  "{\"kind\": \"exclude_candidates\", \"markets\": [\"chicago\"]}",
+  "{\"kind\": \"stress_test\", \"stress_k\": null, \"stress_mode\": \"worst_case_unresolved\"}"
+ ],
+ "case_20": [],
+ "case_21": [],
+ "case_22": [
+  "{\"delivery_id\": \"delivery_353\", \"kind\": \"reference_delivery\"}"
+ ],
+ "case_23": [
+  "{\"kind\": \"exclude_candidates\", \"markets\": [\"los angeles\"]}"
+ ],
+ "case_24": [],
+ "case_26": [],
+ "case_29": [],
+ "case_30": [
+  "{\"kind\": \"reservation_alternatives\"}"
+ ],
+ "case_31": [],
+ "case_32": [],
+ "case_33": [],
+ "case_34": [],
+ "case_35": [],
+ "case_37": [],
+ "case_161": [],
+ "case_258": [],
+ "case_372": [],
+ "case_457": [],
+ "case_550": []
+}

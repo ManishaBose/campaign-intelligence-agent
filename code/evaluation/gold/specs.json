@@ -1,0 +1,73 @@
+{
+  "_readme": "Hand-labelled BEFORE looking at any LLM output, from the question text and rule-bearing limit reasons. Never read by the runtime (code/ does not import evaluation/). Scored kinds: min_confirmed_outcomes, group_cap, contribution_terms, reservation_alternatives, secondary_constraint, exclude_candidates, stress_test, test_design, conditional_test, reference_delivery. outcome_definition, distractor_claim and creative_edit_feasibility are not scored (subjective). Cases in 'no_rule_cases' are expected to have no scored rule. secondary_constraint is matched on operator and limit only (metric names are catalog-specific). Known judgement calls: case_03 'largest number of late orders it could tolerate' is labelled stress_test; case_27/case_28 stress k=1 is an interpretation of 'one credited order reversed' / 'a second substitution'.",
+  "also_acceptable": {
+    "_note": "Added after the first LLM run, on re-reading the question text: defensible readings the first labelling pass missed. Predicted atoms matching these are not counted as hallucinations; they are not required for recall.",
+    "case_19": [{"kind": "exclude_candidates", "markets": ["chicago"]}],
+    "case_23": [{"kind": "exclude_candidates", "markets": ["los angeles"]}, {"kind": "reference_delivery"}],
+    "case_11": [{"kind": "reference_delivery"}],
+    "case_22": [{"kind": "reference_delivery"}],
+    "case_32": [{"kind": "reference_delivery"}],
+    "case_550": [{"kind": "reference_delivery"}]
+  },
+  "no_rule_cases": [
+    "case_01","case_02","case_05","case_06","case_07","case_09","case_10","case_11","case_12","case_13","case_14","case_15",
+    "case_16","case_17","case_18","case_19","case_20","case_21","case_22","case_23","case_24","case_26","case_29","case_30",
+    "case_31","case_32","case_33","case_34","case_35","case_37","case_161","case_258","case_372","case_457","case_550"
+  ],
+  "cases": {
+    "case_03": [{"kind": "stress_test", "stress_mode": "additional_failures"}],
+    "case_04": [{"kind": "exclude_candidates", "markets": ["boston"]}],
+    "case_08": [{"kind": "stress_test", "stress_mode": "additional_failures", "stress_k": 1}],
+    "case_25": [{"kind": "stress_test", "stress_mode": "additional_failures", "stress_k": 1}],
+    "case_27": [{"kind": "stress_test", "stress_mode": "additional_failures", "stress_k": 1}],
+    "case_28": [{"kind": "stress_test", "stress_mode": "additional_failures", "stress_k": 1}],
+    "case_636": [{"kind": "test_design", "media_per_arm_usd": 25}],
+    "case_637": [{"kind": "test_design", "media_per_arm_usd": 25}],
+
+    "case_36": [{"kind": "contribution_terms", "ad_values": {"ad_09": 22, "ad_11": 25}}],
+    "case_44": [{"kind": "contribution_terms", "ad_values": {"ad_50": 22, "ad_51": 25}}],
+    "case_158": [{"kind": "contribution_terms", "ad_values": {"ad_123": 22, "ad_124": 25}}],
+    "case_296": [{"kind": "contribution_terms", "ad_values": {"ad_123": 18, "ad_124": 25}}],
+    "case_59": [{"kind": "contribution_terms", "ad_values": {"ad_101": 9.2, "ad_102": 6.3}}, {"kind": "reservation_alternatives"}],
+    "case_291": [{"kind": "contribution_terms", "ad_values": {"ad_127": 5.2, "ad_128": 7.55}}, {"kind": "reservation_alternatives"}],
+    "case_346": [{"kind": "contribution_terms", "ad_values": {"ad_92": 17.8, "ad_93": 27.85}}, {"kind": "reservation_alternatives"}],
+    "case_518": [{"kind": "contribution_terms", "ad_values": {"ad_127": 8.15, "ad_128": 6.1}}, {"kind": "reservation_alternatives"}],
+    "case_54": [{"kind": "reservation_alternatives"}],
+    "case_197": [{"kind": "reservation_alternatives"}],
+
+    "case_43": [{"kind": "min_confirmed_outcomes", "n": 9}],
+    "case_129": [{"kind": "min_confirmed_outcomes", "n": 9}],
+    "case_254": [{"kind": "min_confirmed_outcomes", "n": 11}],
+    "case_421": [{"kind": "min_confirmed_outcomes", "n": 9}],
+    "case_559": [{"kind": "min_confirmed_outcomes", "n": 11}],
+
+    "case_46": [{"kind": "reference_delivery", "delivery_id": "delivery_1963"}],
+    "case_152": [{"kind": "reference_delivery", "delivery_id": "delivery_2043"}],
+    "case_274": [{"kind": "reference_delivery", "delivery_id": "delivery_2132"}],
+    "case_336": [{"kind": "reference_delivery", "delivery_id": "delivery_2191"}],
+    "case_469": [{"kind": "reference_delivery", "delivery_id": "delivery_2278"}],
+
+    "case_55": [{"kind": "conditional_test", "ad_ids": ["ad_46"]}],
+    "case_124": [{"kind": "conditional_test", "ad_ids": ["ad_113"]}],
+    "case_232": [{"kind": "conditional_test", "ad_ids": ["ad_102"]}],
+    "case_281": [{"kind": "conditional_test", "ad_ids": ["ad_135"]}],
+    "case_482": [{"kind": "conditional_test", "ad_ids": ["ad_102"]}],
+
+    "case_82": [{"kind": "group_cap", "ad_ids": ["ad_135", "ad_136"], "cap_versions": {"2026-09-29": 133, "2026-10-05": 110}}],
+    "case_207": [{"kind": "group_cap", "ad_ids": ["ad_131", "ad_132"], "cap_versions": {"2026-08-18": 128, "2026-08-24": 105}}],
+    "case_332": [{"kind": "group_cap", "ad_ids": ["ad_46", "ad_47"], "cap_versions": {"2026-08-12": 128, "2026-08-18": 105}}],
+    "case_383": [{"kind": "group_cap", "ad_ids": ["ad_85", "ad_86"], "cap_versions": {"2026-11-10": 128, "2026-11-16": 120}}],
+    "case_401": [{"kind": "group_cap", "ad_ids": ["ad_46", "ad_47"], "cap_versions": {"2026-08-12": 128, "2026-08-18": 120}}],
+
+    "case_91": [{"kind": "test_design", "media_per_arm_usd": 24}],
+    "case_121": [{"kind": "test_design", "media_per_arm_usd": 27, "setup_fee_usd": 6}],
+    "case_153": [{"kind": "test_design", "media_per_arm_usd": 24, "setup_fee_usd": 12}],
+    "case_233": [{"kind": "test_design", "media_per_arm_usd": 32}],
+    "case_374": [{"kind": "test_design", "media_per_arm_usd": 20, "setup_fee_usd": 16}],
+
+    "case_382": [{"kind": "secondary_constraint", "operator": "<=", "limit_pct": 0}],
+    "case_429": [{"kind": "secondary_constraint", "operator": "<=", "limit_pct": 0}],
+    "case_642": [{"kind": "stress_test", "stress_mode": "worst_case_unresolved"}],
+    "case_643": [{"kind": "stress_test", "stress_mode": "worst_case_unresolved"}]
+  }
+}
