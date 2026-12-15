@@ -8,3 +8,4 @@ code/.cache/
 code/.checkpoints/
 __pycache__/
 *.pyc
+docs_internal/
